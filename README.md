@@ -1,117 +1,49 @@
-# YOLO Learning & Research Lab
+# YOLO Research & Engineering Lab
 
-A practical, code-first repository for learning, training, evaluating, and deploying **You Only Look Once (YOLO)** models.
-
-> The examples use the Ultralytics Python API. Model names and supported tasks evolve; check the official documentation before choosing a checkpoint. The current docs highlight YOLO26 for new projects and retain YOLO11/YOLOv8 for existing workflows.
-
-## What is included
-
-| Module | Coverage |
-|---|---|
-| 01 Fundamentals | YOLO concepts, bounding boxes, IoU, NMS, precision/recall, mAP |
-| 02 Dataset | YOLO labels, YAML configuration, validation, dataset statistics |
-| 03 Detection | CLI/Python inference, custom training, validation, error analysis |
-| 04 Segmentation | Instance segmentation training and mask inference |
-| 05 Tracking | Video/webcam tracking and object counting |
-| 06 Experiments | Reproducible runs, model-size comparison, Optuna tuning |
-| 07 Evaluation | Confusion matrix, per-class metrics, speed benchmarking |
-| 08 Deployment | ONNX export, inference wrapper, FastAPI example |
-| 09 Projects | End-to-end traffic detection, PPE detection, aerial object detection templates |
+A practical learning and experimentation repository for Ultralytics YOLO workflows: detection, segmentation, tracking, dataset QA, evaluation, export, and deployment.
 
 ## Quick start
 
-Python 3.10–3.12 is a practical environment choice for broad package compatibility. Install a PyTorch build suitable for your CPU/CUDA setup first, then:
-
 ```bash
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\\Scripts\\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-yolo checks
+source .venv/bin/activate
+pip install -e ".[vision,test]"
+pytest -q
 ```
 
-Run a pretrained detection model (downloads weights on first use):
+For optional tools: `pip install -e ".[augmentation,demo,api]"`.
 
-```bash
-yolo predict model=yolo26n.pt source=assets/sample.jpg imgsz=640
-```
+## Existing learning workflow
+- `01_fundamentals/`: box geometry fundamentals.
+- `scripts/`: training, prediction, validation, tracking, segmentation, export.
+- `experiments/`: Optuna tuning template.
+- `projects/`: traffic analytics and PPE project blueprints.
 
-Or use Python:
+## Research utilities (new)
+- `yolo_research/augment.py`: optional Albumentations pipeline.
+- `class_balance.py`: class/instance frequency reports.
+- `threshold_sweep.py`: validation confidence/IoU sweeps.
+- `calibration.py`: ECE and reliability bins for matched detections.
+- `error_analysis.py`, `boxes.py`: simple IoU-based error summaries.
+- `group_split.py`: patient/video/group-aware train-validation-test splits.
+- `manifest.py`: experiment and dataset provenance.
+- `inference_export.py`: structured JSON/CSV prediction exports.
+- `active_learning.py`: uncertainty-based sample ranking.
+- `convert_coco.py`: COCO bbox to YOLO label conversion.
+- `segmentation_checks.py`, `pose_checks.py`: basic task-label validation.
+- `obb.py`: oriented box drawing helpers.
+- `benchmark.py`, `video_metrics.py`: latency/model-size and video throughput measurement.
 
-```python
-from ultralytics import YOLO
-model = YOLO("yolo26n.pt")
-results = model.predict(source="assets/sample.jpg", imgsz=640, conf=0.25, save=True)
-```
+## Deployment and CI
+- `deployment/secure_api.py`: bounded image upload FastAPI service.
+- `demo/app.py`: optional local Streamlit demo.
+- `.github/workflows/ci.yml`: automated unit tests.
 
-## Custom dataset layout
+See [Advanced Experiments](docs/ADVANCED_EXPERIMENTS.md) for usage, assumptions, and limitations.
 
-```text
-datasets/my_dataset/
-├── data.yaml
-├── images/
-│   ├── train/
-│   ├── val/
-│   └── test/
-└── labels/
-    ├── train/
-    ├── val/
-    └── test/
-```
-
-Each image has a same-stem .txt label file. Detection rows use normalized values:
-
-```text
-class_id x_center y_center width height
-```
-
-Coordinates and dimensions are normalized to [0, 1]. See [dataset guide](docs/DATASET_GUIDE.md).
-
-## Train your detector
-
-```bash
-python scripts/train_detector.py --model yolo26n.pt --data datasets/my_dataset/data.yaml --epochs 100 --imgsz 640
-```
-
-For a short smoke test, use `--epochs 3`. Do not use the smoke-test run as a scientific result.
-
-## Reproducible research checklist
-
-- Keep train/validation/test splits separate; avoid near-duplicate leakage.
-- Split by subject, video, camera, site, or acquisition session when correlated images exist.
-- Report class-wise precision, recall, AP, mAP50 and mAP50-95.
-- Report image size, confidence/IoU thresholds, hardware, package versions, and inference batch size.
-- Compare speed and accuracy on the same hardware and preprocessing pipeline.
-- Run multiple seeds where feasible and report mean ± standard deviation.
-- Inspect false positives and false negatives; do not rely on a single aggregate metric.
-- Keep the test set untouched until model selection is complete.
-
-## Repository map
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for the learning path, [docs/METRICS.md](docs/METRICS.md) for evaluation, and [projects/](projects/) for project blueprints.
-
-## Important notes
-
-- These scripts are educational templates. Dataset paths, class names, and hardware settings must be adapted.
-- Training and export scripts have not been executed against your local datasets or GPU.
-- Ultralytics licensing can affect research and commercial use. Review the current [license terms](https://docs.ultralytics.com/) before deployment.
-- Never deploy a detector for safety-critical decisions without domain-specific validation and human oversight.
-
-## Official references
-
-- [Ultralytics documentation](https://docs.ultralytics.com/)
-- [Quickstart](https://docs.ultralytics.com/quickstart/)
-- [Python usage](https://docs.ultralytics.com/usage/python/)
-- [Configuration reference](https://docs.ultralytics.com/usage/cfg/)
-- [Model task support](https://docs.ultralytics.com/models/)
-- [YOLO label format and dataset guidance](https://docs.ultralytics.com/datasets/detect/)
-
-## Suggested learning order
-
-1. Read the fundamentals and metric notes.
-2. Prepare and validate a small dataset.
-3. Run pretrained inference and inspect predictions.
-4. Fine-tune a nano model; establish a baseline.
-5. Compare model sizes and image resolutions.
-6. Add tracking or segmentation only when the task requires it.
-7. Export, benchmark, and document limitations.
+## Important research notes
+1. Split by patient/video/site when correlated samples exist. Keep the test set frozen.
+2. Tune thresholds and calibrate scores on validation data only.
+3. Report per-class AP, precision, recall, calibration, latency, and hardware.
+4. The included matchers and validators are lightweight helpers, not replacements for official COCO/track evaluation.
+5. No model training, benchmark, or GPU inference is claimed to have been run by adding these source files. Run the workflows on your dataset and hardware and record the results.

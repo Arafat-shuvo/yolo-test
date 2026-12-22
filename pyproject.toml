@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yolo-research-toolkit"
+version = "0.1.0"
+description = "Reusable utilities and experiments for YOLO workflows"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24", "scikit-learn>=1.2"]
+
+[project.optional-dependencies]
+vision = ["ultralytics>=8.3", "opencv-python>=4.8", "Pillow>=10"]
+augmentation = ["albumentations>=1.4"]
+demo = ["streamlit>=1.30"]
+api = ["fastapi>=0.110", "uvicorn[standard]>=0.27", "python-multipart>=0.0.9", "Pillow>=10", "ultralytics>=8.3"]
+test = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["yolo_research*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
