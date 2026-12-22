@@ -1,0 +1,8 @@
+# Copy to datasets/<name>/data.yaml and edit paths/classes.
+path: /absolute/path/to/dataset
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: person
+  1: vehicle
