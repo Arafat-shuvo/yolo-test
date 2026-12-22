@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+.DS_Store
+runs/
+datasets/
+*.pt
+*.onnx
+*.engine
+*.torchscript
+*.log
+.pytest_cache/
